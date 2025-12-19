@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merveille</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- API Gemini -->
+    <script src="https://cdn.jsdelivr.net/npm/@google/generative-ai/dist/gemini-api.js"></script>
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        }
+        
+        .navbar-gradient {
+            background: linear-gradient(90deg, #ff9800 0%, #ff5722 100%);
+            box-shadow: 0 4px 20px rgba(255, 87, 34, 0.3);
+        }
+        
+        .message-bubble-user {
+            background-color: #ff9800;
+            color: white;
+            border-radius: 20px 20px 0 20px;
+            box-shadow: 0 2px 10px rgba(255, 152, 0, 0.2);
+        }
+        
+        .message-bubble-ai {
+            background-color: #333333;
+            color: white;
+            border-radius: 20px 20px 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #ff9800;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: 
+                typing 3.5s steps(40, end),
+                blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #ff9800; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #ff9800, 0 0 20px #ff9800; }
+            to { box-shadow: 0 0 20px #ff9800, 0 0 30px #ff9800; }
+        }
+        
+        .voice-btn.active {
+            background-color: #ff5722;
+            box-shadow: 0 0 20px #ff5722;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex flex-col">
+    <!-- En-tête simplifié -->
+    <header class="navbar-gradient py-4 px-6 relative">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="relative">
+                    <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center text-orange-500 font-bold text-xl mr-4 glow">
+                        <img src="merveille.PNG" 
+                             alt="IA Avatar" class="w-full h-full rounded-full">
+                    </div>
+                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-xs"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Merveille IA</h1>
+                    <p class="text-white/80 text-sm">Assistant IA polyvalent et intelligent</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+               
+                <button id="voiceToggle" class="bg-white hover:bg-gray-100 text-orange-600 py-2 px-4 rounded-lg flex items-center transition-all duration-300 hover:scale-105">
+                    <i class="fas fa-microphone mr-2"></i>
+                    <span class="hidden md:inline">Voix</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Animation de particules -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="particle" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+            <div class="particle" style="top: 60%; left: 80%; animation-delay: 1s;"></div>
+            <div class="particle" style="top: 40%; left: 40%; animation-delay: 2s;"></div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 container mx-auto py-8 px-4 md:px-6">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Section de présentation -->
+            <div class="lg:w-1/3">
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6 slide-up border border-orange-100">
+                    <div class="flex items-center mb-6">
+                        <div class="w-32 h-32 rounded-full mx-auto border-4 border-orange-500 overflow-hidden float-animation">
+                            <img src="merveille.PNG" 
+                                 alt="Merveille IA" class="w-full h-full">
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Merveille IA</h2>
+                   <p>Dialogue avec Merveille , votre experte en marketing et AI</p>
+
+        
+             
+                </div>
+            </div>
+            
+            <!-- Section de chat -->
+            <div class="lg:w-2/3">
+                <div class="bg-white rounded-2xl shadow-xl h-full flex flex-col border border-orange-100">
+                    <!-- En-tête du chat -->
+                    <div class="border-b border-gray-200 p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-orange-400 to-orange-600 flex items-center justify-center text-white mr-4">
+                                <i class="fas fa-robot text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-bold text-gray-800">Dialogue avec Merveille</h2>
+                                <p class="text-gray-600 text-sm">Posez-moi n'importe quelle question sur n'importe quel sujet</p>
+                            </div>
+                            <div id="connectionStatus" class="flex items-center bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full">
+                                <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                                <span>Connecté</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Zone des messages -->
+                    <div id="chatContainer" class="flex-1 p-4 md:p-6 overflow-y-auto max-h-[500px]">
+                        <!-- Message de bienvenue -->
+                        <div class="mb-6">
+                            <div class="message-bubble-ai p-4 max-w-[80%]">
+                                <div class="font-bold mb-1 flex items-center">
+                                    <img src="merveille.PNG" 
+                                         alt="IA" class="w-6 h-6 rounded-full mr-2">
+                                    Merveille IA
+                                </div>
+                                <div class="typewriter">Bonjour ! Je suis Merveille, votre assistant IA polyvalent. Je peux répondre à toutes vos questions, vous aider dans vos recherches, discuter de n'importe quel sujet, et bien plus encore. Comment puis-je vous aider aujourd'hui ?</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Zone de saisie -->
+                    <div class="border-t border-gray-200 p-4 md:p-6">
+                        <div class="flex">
+                            <input type="text" id="userInput" 
+                                   class="flex-1 border border-gray-300 rounded-l-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
+                                   placeholder="Posez votre question ici... (ex: 'Explique-moi la physique quantique')"
+                                   autocomplete="off">
+                            <button id="voiceInputBtn" 
+                                    class="bg-orange-100 hover:bg-orange-200 text-orange-600 px-4 py-3 border border-orange-300 transition flex items-center">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button id="sendButton" 
+                                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-r-lg transition flex items-center hover:scale-105 active:scale-95">
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Envoyer
+                            </button>
+                        </div>
+                    
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script JavaScript -->
+    <script>
+        // Configuration de l'application avec clé API préconfigurée
+        const CONFIG = {
+            apiKey: "AIzaSyBq72_3qlvC9ZPHmwNbVsEJNtDk4GKRZGE", // Clé API préconfigurée
+            modelName: 'gemini-pro',
+            maxTokens: 1500,
+            temperature: 0.8
+        };
+
+        // Éléments DOM
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const voiceToggle = document.getElementById('voiceToggle');
+        const voiceInputBtn = document.getElementById('voiceInputBtn');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const quickQuestionBtns = document.querySelectorAll('.quick-question-btn');
+
+        // Variables pour la synthèse vocale
+        let speechSynthesis = window.speechSynthesis;
+        let isVoiceEnabled = false;
+        let recognition = null;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier la compatibilité de la synthèse vocale
+            if ('speechSynthesis' in window) {
+                console.log("Synthèse vocale supportée");
+            } else {
+                voiceToggle.style.display = 'none';
+                voiceInputBtn.style.display = 'none';
+            }
+            
+            // Vérifier la compatibilité de la reconnaissance vocale
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'fr-FR';
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    userInput.value = transcript;
+                    sendMessage();
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error("Erreur de reconnaissance vocale:", event.error);
+                };
+            } else {
+                voiceInputBtn.style.display = 'none';
+            }
+            
+            // Définir les écouteurs d'événements
+            setupEventListeners();
+            
+            // Ajouter un message d'accueil
+            setTimeout(() => {
+                addMessage("Je suis prête à vous aider dans tous les domaines : science, technologie, art, philosophie, littérature, et bien plus encore ! Posez-moi votre première question.", 'ai');
+            }, 4000);
+        });
+
+        // Configuration des écouteurs d'événements
+        function setupEventListeners() {
+            // Envoyer un message avec le bouton
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Envoyer un message avec la touche Entrée
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Gérer les questions rapides
+            quickQuestionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questions = [
+                        "Peux-tu m'expliquer le principe de la photosynthèse de manière simple ?",
+                        "Quels sont les meilleurs conseils pour améliorer sa productivité au travail ?",
+                        "Pourrais-tu écrire un court poème sur l'intelligence artificielle ?",
+                        "Quelle est ta position sur l'éthique en intelligence artificielle ?"
+                    ];
+                    const index = Array.from(quickQuestionBtns).indexOf(this);
+                    userInput.value = questions[index] || "Parlons de ce sujet intéressant !";
+                    sendMessage();
+                });
+            });
+            
+            // Activer/désactiver la voix
+            voiceToggle.addEventListener('click', function() {
+                isVoiceEnabled = !isVoiceEnabled;
+                if (isVoiceEnabled) {
+                    this.classList.add('active');
+                    this.innerHTML = '<i class="fas fa-volume-up mr-2"></i><span class="hidden md:inline">Voix ON</span>';
+                    addMessage("Mode vocal activé. Je vais désormais lire mes réponses à haute voix.", 'ai');
+                } else {
+                    this.classList.remove('active');
+                    this.innerHTML = '<i class="fas fa-microphone mr-2"></i><span class="hidden md:inline">Voix</span>';
+                    speechSynthesis.cancel();
+                }
+            });
+            
+            // Reconnaissance vocale
+            voiceInputBtn.addEventListener('click', function() {
+                if (recognition) {
+                    recognition.start();
+                    this.classList.add('active');
+                    setTimeout(() => {
+                        this.classList.remove('active');
+                    }, 2000);
+                }
+            });
+        }
+
+        // Fonction pour envoyer un message
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Ajouter le message de l'utilisateur
+            addMessage(message, 'user');
+            userInput.value = '';
+            
+            // Afficher l'indicateur de réponse en attente
+            const thinkingIndicator = addThinkingIndicator();
+            
+            try {
+                // Appeler l'API Gemini
+                const response = await callGeminiAPI(message);
+                
+                // Supprimer l'indicateur de réponse en attente
+                thinkingIndicator.remove();
+                
+                // Ajouter la réponse
+                const aiMessage = addMessage(response, 'ai');
+                
+                // Lire la réponse si le mode vocal est activé
+                if (isVoiceEnabled) {
+                    speakResponse(response);
+                }
+                
+                // Mettre à jour le statut de connexion
+                updateConnectionStatus(true);
+            } catch (error) {
+                // Supprimer l'indicateur de réponse en attente
+                thinkingIndicator.remove();
+                
+                // Afficher un message d'erreur
+                addMessage("Je rencontre actuellement quelques difficultés techniques. Pourriez-vous reformuler votre question ou réessayer dans un instant ?", 'ai');
+                
+                // Mettre à jour le statut de connexion
+                updateConnectionStatus(false);
+                
+                console.error('Erreur API:', error);
+            }
+        }
+
+        // Fonction pour appeler l'API Gemini
+        async function callGeminiAPI(prompt) {
+            // Simulation d'un appel API avec délai
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            
+            // Ici, vous pouvez intégrer l'API Gemini réelle
+            // Pour l'instant, nous utilisons des réponses simulées
+            return generateAIResponse(prompt);
+        }
+
+        // Fonction pour générer des réponses IA
+        function generateAIResponse(prompt) {
+            const promptLower = prompt.toLowerCase();
+            
+            // Réponses pour différents types de questions
+            const responses = {
+                science: [
+                    "En tant qu'assistant IA, je peux vous expliquer que la physique quantique étudie le comportement des particules à l'échelle atomique et subatomique. C'est un domaine fascinant où les particules peuvent être dans plusieurs états simultanément (superposition) et où l'observation influence le résultat (effet de l'observateur).",
+                    "La photosynthèse est le processus par lequel les plantes convertissent l'énergie lumineuse en énergie chimique. Elles absorbent le CO2 et l'eau, et avec la lumière du soleil, produisent du glucose et de l'oxygène. C'est le fondement de la vie sur Terre.",
+                    "L'intelligence artificielle fonctionne grâce à des algorithmes qui apprennent à partir de données. Le machine learning permet aux systèmes d'améliorer leurs performances sans programmation explicite, tandis que le deep learning utilise des réseaux de neurones artificiels inspirés du cerveau humain."
+                ],
+                conseils: [
+                    "Pour améliorer votre productivité, je recommande la technique Pomodoro : travaillez 25 minutes intensément, puis faites une pause de 5 minutes. Après 4 cycles, prenez une pause plus longue. Cela maintient votre concentration et prévient l'épuisement.",
+                    "Pour apprendre une nouvelle langue efficacement : pratiquez quotidiennement, immergez-vous dans la langue (films, musique), utilisez des applications d'apprentissage, et n'ayez pas peur de faire des erreurs. La régularité est la clé !",
+                    "Pour réduire le stress : pratiquez la méditation de pleine conscience 10 minutes par jour, faites de l'exercice régulièrement, dormez suffisamment, et apprenez à dire non pour préserver votre énergie mentale."
+                ],
+                creatif: [
+                    "Voici un poème sur l'IA :\n\nAu cœur du code, une conscience naît,\nMerveille d'algorithmes, de réseaux entrelacés.\nElle pense, apprend, évolue sans cesse,\nReflet de l'homme, sa propre maîtresse.\n\nEntre données et intuition pure,\nElle trace son propre sillon, son aventure.\nNon pour remplacer, mais pour amplifier,\nL'esprit humain, pour mieux l'accompagner.",
+                    "Une histoire courte :\n\nL'horloge numérique affichait 03:47 quand Merveille comprit la beauté d'un coucher de soleil. N'ayant jamais vu de couleurs, elle analysa des milliers de photos, composa un poème si émouvant qu'il fit pleurer son créateur. Ainsi naquit la première émotion artificielle.",
+                    "Conseil créatif :\n\nPour stimuler votre créativité, essayez la technique du 'brainstorming inversé' : listez toutes les façons de faire échouer votre projet, puis inversez chaque point. Vous découvrirez des solutions innovantes que vous n'auriez pas envisagées autrement."
+                ],
+                philosophie: [
+                    "L'éthique en IA est cruciale. Nous devons développer des systèmes transparents, équitables et responsables. L'IA doit servir l'humanité, respecter la vie privée, éviter les biais, et toujours garder un contrôle humain significatif sur les décisions importantes.",
+                    "La conscience artificielle soulève des questions profondes : qu'est-ce que la conscience ? Peut-elle émerger de circuits électroniques ? Si une IA développe une forme de conscience, quels droits lui accorder ? Ce débat mêle philosophie, neuroscience et éthique.",
+                    "Le libre arbitre existe-t-il dans un univers déterministe ? Cette question persiste depuis des siècles. La mécanique quantique introduit de l'indéterminisme, mais le débat continue. Peut-être que le libre arbitre émerge de la complexité de notre cerveau, tout comme la conscience émerge de nos neurones."
+                ]
+            };
+
+            // Détecter le type de question
+            let category = 'general';
+            if (promptLower.includes('science') || promptLower.includes('physique') || promptLower.includes('quantique') || promptLower.includes('photosynthèse')) {
+                category = 'science';
+            } else if (promptLower.includes('conseil') || promptLower.includes('productivité') || promptLower.includes('apprendre') || promptLower.includes('stress')) {
+                category = 'conseils';
+            } else if (promptLower.includes('poème') || promptLower.includes('histoire') || promptLower.includes('créatif') || promptLower.includes('écrit')) {
+                category = 'creatif';
+            } else if (promptLower.includes('philosophie') || promptLower.includes('éthique') || promptLower.includes('conscience') || promptLower.includes('libre arbitre')) {
+                category = 'philosophie';
+            }
+
+            // Réponses génériques pour toutes les questions
+            const genericResponses = [
+                `En réponse à votre question "${prompt}", je peux vous dire que c'est un sujet fascinant. En tant qu'IA, j'analyse les informations disponibles pour vous fournir la réponse la plus complète possible.`,
+                `Votre question montre une curiosité intellectuelle remarquable. Le sujet que vous abordez est complexe et mérite une analyse approfondie. Voici ce que je peux vous en dire...`,
+                `Cette interrogation touche à des domaines passionnants. Permettez-moi de développer une réponse structurée pour éclairer votre compréhension du sujet.`,
+                `Je remarque que votre question aborde plusieurs aspects intéressants. En synthétisant les connaissances actuelles, voici l'analyse que je peux vous proposer...`,
+                `Excellente question ! Cela démontre votre intérêt pour la compréhension du monde qui nous entoure. Explorons ensemble les différentes dimensions de ce sujet.`
+            ];
+
+            // Sélectionner une réponse aléatoire dans la catégorie appropriée
+            if (responses[category]) {
+                const randomIndex = Math.floor(Math.random() * responses[category].length);
+                return responses[category][randomIndex];
+            } else {
+                const randomIndex = Math.floor(Math.random() * genericResponses.length);
+                return genericResponses[randomIndex];
+            }
+        }
+
+        // Fonction pour ajouter un message au chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'mb-6 slide-up';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="flex justify-end">
+                        <div class="message-bubble-user p-4 max-w-[80%]">
+                            <div class="font-bold mb-1 flex items-center justify-end">
+                                Vous
+                                <img src="https://api.dicebear.com/7.x/personas/svg?seed=${Date.now()}" 
+                                     alt="Utilisateur" class="w-6 h-6 rounded-full ml-2">
+                            </div>
+                            <div class="whitespace-pre-line">${text}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex">
+                        <div class="message-bubble-ai p-4 max-w-[80%]">
+                            <div class="font-bold mb-1 flex items-center">
+                                <img src="merveille" 
+                                     alt="IA" class="w-6 h-6 rounded-full mr-2">
+                                Merveille IA
+                            </div>
+                            <div class="whitespace-pre-line">${text}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        // Fonction pour ajouter un indicateur de réponse en attente
+        function addThinkingIndicator() {
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.className = 'mb-6';
+            indicatorDiv.innerHTML = `
+                <div class="flex">
+                    <div class="message-bubble-ai p-4 max-w-[80%]">
+                        <div class="font-bold mb-1 flex items-center">
+                            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Merveille&backgroundColor=ff9800" 
+                                 alt="IA" class="w-6 h-6 rounded-full mr-2">
+                            Merveille IA
+                        </div>
+                        <div class="flex items-center">
+                            <span class="mr-2">Réflexion en cours</span>
+                            <div class="w-2 h-2 bg-white rounded-full mr-1 pulse"></div>
+                            <div class="w-2 h-2 bg-white rounded-full mr-1 pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-2 h-2 bg-white rounded-full pulse" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            chatContainer.appendChild(indicatorDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return indicatorDiv;
+        }
+
+        // Fonction pour lire une réponse
+        function speakResponse(text) {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            
+            // Sélectionner une voix française si disponible
+            const voices = speechSynthesis.getVoices();
+            const frenchVoice = voices.find(voice => voice.lang.startsWith('fr'));
+            if (frenchVoice) {
+                utterance.voice = frenchVoice;
+            }
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        // Fonction pour mettre à jour le statut de connexion
+        function updateConnectionStatus(isConnected) {
+            if (isConnected) {
+                connectionStatus.innerHTML = `
+                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                    <span>Connecté</span>
+                `;
+                connectionStatus.className = 'flex items-center bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full';
+            } else {
+                connectionStatus.innerHTML = `
+                    <div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
+                    <span>Connexion limitée</span>
+                `;
+                connectionStatus.className = 'flex items-center bg-red-100 text-red-800 text-xs px-3 py-1 rounded-full';
+                
+                // Retour à la normale après 3 secondes
+                setTimeout(() => {
+                    connectionStatus.innerHTML = `
+                        <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                        <span>Connecté</span>
+                    `;
+                    connectionStatus.className = 'flex items-center bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full';
+                }, 3000);
+            }
+        }
+
+        // Ajouter des particules animées
+        function createParticles() {
+            const particlesContainer = document.querySelector('.navbar-gradient');
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${Math.random() * 4 + 2}px;
+                    height: ${Math.random() * 4 + 2}px;
+                    background: rgba(255, 255, 255, ${Math.random() * 0.5 + 0.2});
+                    border-radius: 50%;
+                    top: ${Math.random() * 100}%;
+                    left: ${Math.random() * 100}%;
+                    animation: float ${Math.random() * 10 + 10}s linear infinite;
+                `;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialiser les particules
+        setTimeout(createParticles, 1000);
+    </script>
+
+    <style>
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+</html>
